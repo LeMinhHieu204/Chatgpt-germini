@@ -8,6 +8,7 @@ export default function App() {
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
+  const [provider, setProvider] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const loadSessions = async () => {
@@ -36,18 +37,24 @@ export default function App() {
   const handleNewChat = () => {
     setActiveSessionId(null);
     setMessages([]);
+    setInput('');
+    setProvider(null);
   };
 
   const handleSend = async (e) => {
     e.preventDefault();
     const text = input.trim();
-    if (!text || loading) return;
+    if (!text || loading || !provider) return;
 
     setLoading(true);
     setInput('');
 
     try {
-      const data = await sendChatMessage({ session_id: activeSessionId, message: text });
+      const data = await sendChatMessage({
+        session_id: activeSessionId,
+        provider,
+        message: text,
+      });
       const newSessionId = data.session_id;
       if (!activeSessionId) setActiveSessionId(newSessionId);
 
@@ -77,7 +84,10 @@ export default function App() {
       />
       <ChatWindow
         messages={messages}
+        activeSessionId={activeSessionId}
         input={input}
+        provider={provider}
+        onProviderChange={setProvider}
         onInputChange={setInput}
         onSend={handleSend}
         loading={loading}
